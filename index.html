@@ -124,6 +124,7 @@ legend{padding:0 0 7px;font-weight:600;font-size:14px;color:#bfd4d6}
 #cImg[hidden],.team img[hidden]{display:none}
 #cImg.b{background:var(--sea)}
 #board em{font:800 15px/1 Barlow,sans-serif;background:#0003;border-radius:6px;padding:5px 7px}
+#gd{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px))}#gd h2{font-size:32px}#gd p{margin:8px 0}#gd ol{padding-left:22px;margin:8px 0 14px}#gd li{margin:6px 0}#gd a{color:var(--sea);overflow-wrap:anywhere}#gd svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #rules{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px))}
 #rules h2{font-size:32px}#rules ul{padding-left:18px;margin:14px 0}#rules li{margin:7px 0}
 #card{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
@@ -192,6 +193,7 @@ legend{padding:0 0 7px;font-weight:600;font-size:14px;color:#bfd4d6}
 <li><b>Masuk atau keluar:</b> bola yang menyentuh garis dianggap masuk.</li>
 <li><b>Tukar sisi:</b> setiap 7 poin, atau 5 poin di set ketiga.</li></ul>
 <p>Di tingkat Santai, wasit tidak menghukum sentuhan ganda, sentuh net, sentuhan keempat, dan batas 5 detik.</p><button class="go" id="rX">Mengerti</button></section>
+<section id="gd" class="panel" hidden><h2>Main layar penuh</h2><p>Di iPhone, game tampil penuh kalau dibuka dari ikon di layar utama.</p><ol><li id="gW">Buka <a href="https://madnuverstudio.github.io/voli-pantai-3d/" target="_blank" rel="noopener">madnuverstudio.github.io/voli-pantai-3d</a> di Safari.</li><li>Tekan <b>Bagikan</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5l4-4 4 4M8 10H5v11h14V10h-3"/></svg> di browser.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li><li>Buka <b>Voli 3D</b> dari layar utama.</li></ol><button class="go" id="gX">Mengerti</button></section>
 <div id="fade" aria-hidden="true"><span>Voli Pantai</span></div>
 <section id="card" class="panel" hidden><img id="cImg" alt="" hidden><h2 id="cT"></h2><p id="cP"></p><div id="cS" hidden></div><button class="go" id="cGo"></button><button id="cMenu">Kembali ke menu</button></section>
 
@@ -878,8 +880,10 @@ for(const[id,k]of[['lv','lv'],['pt','fm']]){const bs=[...$(id).children],up=()=>
 const sndUI=()=>{for(const i of['snd','snm'])$(i).classList.toggle('off',muted);$('snm').setAttribute('aria-pressed',!muted)};sndUI();
 $('snd').onclick=$('snm').onclick=e=>{const first=!muted&&(!ac||ac.state!=='running');if(!first)muted=!muted;audio();if(ac){wave.gain.value=muted||G.mode==='menu'?0:.03;bus.gain.setTargetAtTime(muted?0:1,ac.currentTime,.06)}sndUI();save();e.currentTarget.blur()};
 $('bR').onclick=()=>{$('rules').hidden=false;$('menu').hidden=true;$('rX').focus({preventScroll:true})};$('rX').onclick=()=>{$('rules').hidden=true;$('menu').hidden=false};
-{const d=document,e=d.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,cur=()=>d.fullscreenElement||d.webkitFullscreenElement; // iPhone tidak punya layar penuh untuk halaman web, jadi tombolnya disembunyikan
- if(rq&&(d.fullscreenEnabled||d.webkitFullscreenEnabled))for(const i of['fsm','fsg']){$(i).hidden=false;$(i).onclick=async()=>{$(i).blur();try{if(cur())await(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{await rq.call(e,{navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(q){}}}
+{const d=document,e=d.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,cur=()=>d.fullscreenElement||d.webkitFullscreenElement; // Android, iPad, PC: layar penuh langsung. iPhone: tampilkan cara memasang ke layar utama
+ const can=rq&&(d.fullscreenEnabled||d.webkitFullscreenEnabled),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches&&!cur();
+ const guide=()=>{$('gW').hidden=location.hostname.endsWith('github.io');$('gd').hidden=false;$('menu').hidden=true;$('gX').focus({preventScroll:true})};$('gX').onclick=()=>{$('gd').hidden=true;$('menu').hidden=false};
+ if(!app){$('fsm').hidden=false;$('fsg').hidden=!can;for(const i of['fsm','fsg'])$(i).onclick=async()=>{$(i).blur();if(!can){guide();return}try{if(cur())await(d.exitFullscreen||d.webkitExitFullscreen).call(d);else await rq.call(e,{navigationUI:'hide'})}catch(q){if(G.mode==='menu')guide();return}try{if(cur())await screen.orientation.lock('landscape')}catch(q){}}}
  for(const n of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(n,()=>d.body.classList.toggle('isfs',!!cur()))}
 $('pau').onclick=pause;$('play').onclick=()=>{audio();$('play').disabled=true;wipe(()=>{$('play').disabled=false;intro()})};$('cMenu').onclick=()=>wipe(menu);
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>document.hidden&&pause());
